@@ -577,7 +577,8 @@ const Confronto = ({ userSign }: { userSign: SignData }) => {
   const handleDiagnose = async () => {
     if (!targetSign || !problem.trim() || !category) return;
     setLoading(true);
-    const result = await getConfrontationDiagnosis(userSign.name, targetSign.name, category, problem);
+    const categoryLabel = CONFRONT_CATEGORIES.find(c => c.id === category)?.label || category;
+    const result = await getConfrontationDiagnosis(userSign.name, targetSign.name, categoryLabel, problem);
     setDiagnosis(result);
     setLoading(false);
   };

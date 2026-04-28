@@ -1,7 +1,12 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+const apiKey = process.env.GEMINI_API_KEY || "";
+if (!apiKey) {
+  console.warn("GEMINI_API_KEY is not defined in the environment.");
+}
+
+const ai = new GoogleGenAI({ apiKey });
 
 export async function getDailyTip(signName: string, mood: string) {
   try {
@@ -14,7 +19,7 @@ export async function getDailyTip(signName: string, mood: string) {
     });
     return response.text || "Siga sua intuição hoje. Estrelas guiam, você decide.";
   } catch (error) {
-    console.error("Gemini Error:", error);
+    console.error("Daily Tip Error:", error);
     return "O cosmos está em silêncio agora, mas sua força brilha. Confie em si mesmo.";
   }
 }
@@ -24,31 +29,38 @@ export async function getConfrontationDiagnosis(userSign: string, targetSign: st
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: `Você é um guia de relacionamentos e comportamento do app "Signo vc Signo". 
-      Analise o confronto real:
-      - Usuário: ${userSign}
-      - Outra Pessoa: ${targetSign}
-      - Contexto: ${category}
-      - Relato: "${problem}"
+      Analise o seguinte cenário de interação sob a ótica comportamental e astrológica (entretenimento):
+      - Signo Principal: ${userSign}
+      - Signo em Conflito: ${targetSign}
+      - Temática: ${category}
+      - Relato da Situação: "${problem}"
 
-      Fale de forma simples, como um amigo sábio. Use Markdown.
+      Fale de forma simples, direta e empática, como um amigo sábio. Use Markdown.
       Sua resposta DEVE ser dividida nestes blocos (use títulos ##):
 
       ## O que está rolando de verdade
-      (Explique a dinâmica entre os dois sem usar termos técnicos. Foque no que um sente e o outro demonstra.)
+      (Explique a dinâmica energética entre ${userSign} e ${targetSign} nesta situação.)
 
       ## Por que trava?
-      (Mostre o ponto de conflito. Onde os jeitos de ser dele e o seu se batem de frente.)
+      (Mostre o ponto exato onde as personalidades colidem.)
 
       ## O Caminho do Impulso (Cuidado!)
-      (O que acontece de ruim se você agir sem pensar agora.)
+      (O que acontece se a reatividade tomar conta agora.)
 
       ## O Caminho da Vitória (Solução)
-      (Ações simples e práticas para resolver ou ter paz mental.)
+      (Ações práticas para resolver ou obter paz mental.)
 
-      Use emojis. Evite jargões de astrologia. Foque em comportamento humano puro.`,
+      Use emojis. Evite jargões técnicos excessivos. Foque na verdade nua e crua.`,
     });
-    return response.text || "As estrelas estão nebulosas. Tente novamente.";
+    
+    if (!response.text) {
+      console.warn("Gemini returned empty text for confrontation.");
+      return "As estrelas estão nebulosas no momento. Tente reformular seu relato.";
+    }
+    
+    return response.text;
   } catch (error) {
-    return "Houve uma interferência cósmica na análise.";
+    console.error("Confrontation Diagnosis Error:", error);
+    return "Houve uma interferência cósmica na análise. Verifique sua conexão ou tente descrever a situação de outra forma.";
   }
 }
